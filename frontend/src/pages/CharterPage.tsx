@@ -4,6 +4,7 @@ import { addTestGen, EXPLORER, getBalance, getCharter, getTime, petitionsOf } fr
 import { date, day, daysSince, gen, PETITION_LABEL, short, signalHref, signalLabel, sourceHref, sourceLabel, span, STATE_LABEL, VERDICT } from "../lib/format";
 import { STAGE_TEXT, useWrite } from "../lib/useWrite";
 import Connect from "../components/Connect";
+import VitalStrip, { silenceOf } from "../components/VitalStrip";
 
 type Props = { id: number; wallet: Wallet | null; onWallet: (w: Wallet) => void };
 
@@ -41,67 +42,75 @@ export default function CharterPage({ id, wallet, onWallet }: Props) {
   const graceLeft = inGrace && open ? open.grace_until - now : 0;
   const ownerLast = charter.owner_active_at ? new Date(charter.owner_active_at * 1000).toISOString().slice(0, 10) : "";
 
+  const latest = petitions.find((p) => p.verdict);
+  const silence = latest ? silenceOf(latest, charter.owner_active_at) : null;
+
   return (
     <main className="charter-page">
-      <a className="back" href="#/">← All charters</a>
+      <a className="back" href="#/">Back to the register</a>
 
-      <article className={`deed state-${charter.state.toLowerCase()}`}>
-        <header className="deed-head">
-          <p className="kicker">Succession charter No. {charter.id}</p>
-          <h1>{charter.title}</h1>
-          <p className="deed-state"><span className="pill">{STATE_LABEL[charter.state]}</span> written {date(charter.created_at)}</p>
-        </header>
+      <header className={`charter-head state-${charter.state.toLowerCase()}`}>
+        <p className="charter-no">Charter {charter.id}, written {date(charter.created_at)}</p>
+        <h1>{charter.title}</h1>
+        <p className="charter-state"><span className="state-word">{STATE_LABEL[charter.state]}</span>
+          {charter.state === "SUCCEEDED" ? ` The successor ${short(charter.current_owner)} now holds it.` : charter.state === "GRACE" ? " Judged abandoned; the owners can still answer." : ` Held by ${charter.owners.length} owner${charter.owners.length === 1 ? "" : "s"}.`}</p>
+        {silence
+          ? <VitalStrip size="large" lastDay={silence.lastDay} gapDays={silence.gapDays} dormancy={charter.min_dormancy_days} />
+          : <p className="muted">{loaded ? "Nobody has petitioned yet, so no validator has measured its silence." : "Reading the record…"}</p>}
+      </header>
 
+      <article className="will">
         <section className="clause">
-          <h2>Article I. What counts as life</h2>
+          <h2>What counts as life</h2>
           <ul className="signals">
             {charter.signals.map((s) => (
               <li key={signalLabel(s)}>
-                <span className="sig-type">{s.type === "github" ? "GitHub" : "Feed"}</span>
                 <a href={signalHref(s)} target="_blank" rel="noreferrer">{signalLabel(s)}</a>
+                <span className="muted">{s.type === "github" ? "commits and releases" : "feed posts"}</span>
               </li>
             ))}
-            <li><span className="sig-type">Owners</span>amending or reviving this charter{ownerLast ? `, last on ${day(ownerLast)}` : " (not yet)"}</li>
+            <li><span>An owner editing or reviving this charter</span><span className="muted">{ownerLast ? `last on ${day(ownerLast)}` : "not yet"}</span></li>
           </ul>
         </section>
 
         <section className="clause">
-          <h2>Article II. What "abandoned" means</h2>
-          <blockquote className="definition">{charter.definition}</blockquote>
-          <p className="hint">No petition can succeed while any signal is newer than <b>{charter.min_dormancy_days} days</b>. Past that, validators judge the petition against this definition.</p>
+          <h2>What abandoned means</h2>
+          <div>
+            <blockquote className="definition">{charter.definition}</blockquote>
+            <p className="note">No petition can succeed while any signal is less than {charter.min_dormancy_days} days old. Past that, validators rule by this definition.</p>
+          </div>
         </section>
 
-        <section className="clause two">
-          <div>
-            <h2>Article III. Heirs</h2>
-            <dl className="facts">
-              <dt>Owners</dt><dd>{charter.owners.map((o) => <span key={o} className="addr">{short(o)}{o === me ? " (you)" : ""}</span>)}</dd>
-              <dt>Successor</dt><dd><span className="addr">{short(charter.successor)}{charter.successor === me ? " (you)" : ""}</span></dd>
-              <dt><code>current_owner()</code></dt><dd><span className="addr strong">{short(charter.current_owner)}</span></dd>
-            </dl>
-          </div>
-          <div>
-            <h2>Article IV. Estate</h2>
-            <dl className="facts">
-              <dt>Held</dt><dd className="big">{gen(charter.balance)}</dd>
-              <dt>Grace</dt><dd>{span(charter.grace_seconds)}</dd>
-              <dt>Petition bond</dt><dd>{gen(charter.petition_bond)}</dd>
-            </dl>
-          </div>
+        <section className="clause">
+          <h2>Who inherits</h2>
+          <dl className="facts">
+            <dt>Owners</dt><dd>{charter.owners.map((o) => <span key={o} className="addr">{short(o)}{o === me ? " (you)" : ""}</span>)}</dd>
+            <dt>Successor</dt><dd><span className="addr">{short(charter.successor)}{charter.successor === me ? " (you)" : ""}</span></dd>
+            <dt><code>current_owner()</code></dt><dd><span className="addr strong">{short(charter.current_owner)}</span></dd>
+          </dl>
+        </section>
+
+        <section className="clause">
+          <h2>The estate</h2>
+          <dl className="facts">
+            <dt>Held</dt><dd className="big">{gen(charter.balance)}</dd>
+            <dt>Grace period</dt><dd>{span(charter.grace_seconds)}</dd>
+            <dt>Petition bond</dt><dd>{gen(charter.petition_bond)}</dd>
+          </dl>
         </section>
       </article>
 
       {inGrace && open && (
         <section className="grace-banner" role="status">
-          <h2>Judged abandoned. {graceLeft > 0 ? `${span(graceLeft)} of grace left.` : "Grace has ended."}</h2>
+          <h2>{graceLeft > 0 ? `Judged abandoned. ${span(graceLeft)} of grace left.` : "Judged abandoned, and grace has ended."}</h2>
           <p>{graceLeft > 0
             ? "Any owner can revive the charter now. That refunds the petitioner and restarts the clock."
-            : "Anyone can execute the succession: the estate goes to the successor and current_owner() changes."}</p>
+            : "Anyone can carry out the succession: the estate goes to the successor and current_owner() changes."}</p>
         </section>
       )}
 
       {charter.state !== "SUCCEEDED" && <section className="actions" aria-labelledby="act">
-        <h2 id="act" className="section-title">Act on this charter</h2>
+        <h2 id="act">Act on this charter</h2>
         {!wallet && <Connect onWallet={onWallet} why="Connect to petition, adjudicate, revive or execute. Every step is a GenLayer transaction." />}
         {wallet && (
           <p className="hint">
@@ -125,10 +134,10 @@ export default function CharterPage({ id, wallet, onWallet }: Props) {
 
         {wallet && open?.status === "OPEN" && (
           <div className="panel">
-            <h3>Petition #{open.id} is waiting</h3>
+            <h3>Petition {open.id} is waiting for a ruling</h3>
             <p className="quote">“{open.statement}”</p>
             <p className="hint">Anyone can ask for the verdict. Each validator fetches every signal itself; this takes a minute or two.</p>
-            <button type="button" className="btn btn-ink" disabled={w.busy} onClick={() => w.run("The validators have ruled.", "adjudicate", [open.id])}>Adjudicate now</button>
+            <button type="button" className="btn btn-ink" disabled={w.busy} onClick={() => w.run("Ruled. The verdict is in the petitions below.", "adjudicate", [open.id])}>Ask for a ruling</button>
           </div>
         )}
 
@@ -169,7 +178,7 @@ export default function CharterPage({ id, wallet, onWallet }: Props) {
       </section>}
 
       <section aria-labelledby="record">
-        <h2 id="record" className="section-title">The record</h2>
+        <h2 id="record">Petitions</h2>
         {!loaded && <p className="muted">Reading the record…</p>}
         {loaded?.length === 0 && <p className="muted">No petitions yet. This charter has never been challenged.</p>}
         <ol className="petitions">
@@ -178,7 +187,7 @@ export default function CharterPage({ id, wallet, onWallet }: Props) {
             return (
               <li key={p.id} className="petition">
                 <div className="p-head">
-                  <span className="p-id">Petition #{p.id}</span>
+                  <span className="p-id">Petition {p.id}</span>
                   <span className="p-status">{PETITION_LABEL[p.status]}</span>
                   {v && <span className={`verdict v-${v.tone}`}>{v.word}</span>}
                 </div>
@@ -186,9 +195,9 @@ export default function CharterPage({ id, wallet, onWallet }: Props) {
                 <p className="hint">Filed {date(p.filed_at)} by {short(p.petitioner)}{p.decided_at ? `, decided ${date(p.decided_at)}` : ""}.</p>
                 {v && (
                   <>
-                    <p className="v-line">{p.status === "SUCCEEDED" ? "The charter's own definition was met and nobody answered in grace. The estate went to the successor." : p.status === "REVIVED" ? "Judged abandoned, then an owner answered in grace. The charter stayed with its owners." : v.line} <span className="how">{p.llm ? "Decided by validator judgment." : "Decided by the deterministic guard, no model asked."}</span></p>
+                    <p className="v-line">{p.status === "SUCCEEDED" ? "The charter's own definition was met and nobody answered in grace. The estate went to the successor." : p.status === "REVIVED" ? "Judged abandoned, then an owner answered in grace. The charter stayed with its owners." : v.line} <span className="ruled-by">{p.llm ? "Ruled by validator judgment." : "Ruled on dates alone; no model was asked."}</span></p>
                     <table className="sources">
-                      <thead><tr><th>Signal</th><th>Last activity</th><th>Days before ruling</th></tr></thead>
+                      <thead><tr><th>Signal</th><th>Last sign of life</th><th>Days before the ruling</th></tr></thead>
                       <tbody>
                         {p.sources.map((s) => (
                           <tr key={s.id}>

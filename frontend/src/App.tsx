@@ -14,9 +14,9 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <a className="wordmark" href={href.home}><span className="seal" aria-hidden="true">H</span>Heirloom</a>
+        <a className="wordmark" href={href.home}><svg className="mark" viewBox="0 0 40 24" aria-hidden="true"><path d="M0 16h9l4-11 6 18 4-10h17" /></svg>Heirloom</a>
         <nav className="nav" aria-label="Main">
-          <a href={href.home} aria-current={route.page === "home" ? "page" : undefined}>Charters</a>
+          <a href={href.home} aria-current={route.page === "home" ? "page" : undefined}>Register</a>
           <a href={href.write} aria-current={route.page === "new" ? "page" : undefined}>Write a charter</a>
           <span className="net">{wallet ? short(wallet.address) : `GenLayer ${NETWORK}`}</span>
         </nav>
@@ -29,7 +29,7 @@ export default function App() {
       <footer className="foot">
         <p>
           Contract <a href={`${EXPLORER}/address/${CONTRACT}`} target="_blank" rel="noreferrer">{short(CONTRACT ?? "0x")}</a> on
-          GenLayer {NETWORK}, GenVM v0.4. Test GEN only. Signals are read from public GitHub and RSS/Atom feeds by every validator.{" "}
+          GenLayer {NETWORK}, GenVM v0.4. Test GEN only. Every validator reads the signals from public GitHub and RSS or Atom feeds.{" "}
           <a href="https://github.com/moltaphet/Heirloom" target="_blank" rel="noreferrer">Source</a>
         </p>
       </footer>

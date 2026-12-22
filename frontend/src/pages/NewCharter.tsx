@@ -58,15 +58,14 @@ export default function NewCharter({ wallet, onWallet }: { wallet: Wallet | null
 
   return (
     <main className="new-charter">
-      <p className="kicker">Write a charter</p>
-      <h1>Decide now, <em>while you can.</em></h1>
+      <h1>Write the charter while you can.</h1>
       <p className="lede">Everything here is public and binding. You can amend it any time no petition is open, and amending counts as a sign of life.</p>
 
       <form className="form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <label>Project name<input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder="Acme Protocol" /></label>
 
         <fieldset>
-          <legend>Signals of life <span className="hint">(1 to 5)</span></legend>
+          <legend>What counts as life <span className="hint">(1 to 5 sources)</span></legend>
           {rows.map((r, i) => (
             <div className="sig-row" key={i}>
               <select aria-label="Signal type" value={r.type} onChange={(e) => set(i, { type: e.target.value as Row["type"] })}>
@@ -101,7 +100,7 @@ export default function NewCharter({ wallet, onWallet }: { wallet: Wallet | null
         {wallet && (
           <>
             {problems.length > 0 && <p className="hint">Still needed: {problems.join(", ")}.</p>}
-            <button type="submit" className="btn btn-ink" disabled={w.busy || problems.length > 0}>Sign the charter ({deposit || 0} GEN)</button>
+            <button type="submit" className="btn btn-ink" disabled={w.busy || problems.length > 0}>Sign the charter and deposit {deposit || 0} GEN</button>
           </>
         )}
         {w.stage && <p className="stage" role="status">{STAGE_TEXT[w.stage]}…</p>}
