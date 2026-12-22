@@ -3,7 +3,7 @@
 <p align="center"><strong>A will for crypto projects.</strong><br>
 Write your project's succession charter while it is alive. If it goes silent, anyone can petition, and GenLayer validators read the public signals themselves and judge the petition against <em>your own</em> definition of "abandoned". Even then, you get a grace period to answer.</p>
 
-<p align="center"><a href="docs/DESIGN.md">Design</a> · <a href="contracts/heirloom.py">Contract</a> · <a href="scripts/live.py">Live run</a></p>
+<p align="center"><a href="https://heirloom-genlayer.vercel.app/"><strong>Live demo</strong></a> · <a href="docs/DESIGN.md">Design</a> · <a href="contracts/heirloom.py">Contract</a> · <a href="scripts/live.py">Live run</a></p>
 
 <p align="center"><img src="docs/media/charter.jpg" width="860" alt="The Mist charter after succession: judged abandoned by GenLayer validators from its real GitHub history"></p>
 
@@ -55,9 +55,10 @@ Contract `0xa258eecdC37892321f496e5C911cfEF9A3e6D20E` on studio-dev (demo floors
 |---|---|---|---|
 | GenLayer JS SDK | `genlayerlabs/genlayer-js`, release on 11 Dec 2026 | **Alive**, petition rejected, bond kept by the project | Deterministic guard, no model asked |
 | Mist browser | `ethereum/mist`, last commit 27 Mar 2019, last release Jul 2018 | **Abandoned**, then succession after grace | Validator judgment: *"commits in March 2019 were trivial housekeeping (template and bot edits)"* |
+| Paused Protocol (demo fixture) | branch `demo-paused` silent since 19 May 2026, plus [a blog feed](demo/paused-blog.xml) announcing a pause until June 2027 | **Hiatus**, petition rejected | Validator judgment: *"the announced pause lasts until June 2027, which covers today"* |
 | Mist wallet, revived | `ethereum/mist` again | **Abandoned**, then the owner **revived** it in grace; the next petition was **alive** | Judgment, then the guard: the revival itself counts as life |
 
-After grace, `execute_succession` (`0x7aab…54ae`) sent the 3 GEN estate to the successor and `current_owner(2)` switched to the successor's address. `scripts/live.py public revive` checks all of it: **12/12 passed**.
+After grace, `execute_succession` (`0x7aab…54ae`) sent the 3 GEN estate to the successor and `current_owner(2)` switched to the successor's address. `scripts/live.py public hiatus revive` checks all of it: **14/14 passed**. Paused Protocol is fictional: its branch and feed live in this repo, clearly labeled, because a real project that announced a pause and then went silent could not be named without judging it.
 
 <details><summary>Transactions</summary>
 
@@ -70,6 +71,7 @@ After grace, `execute_succession` (`0x7aab…54ae`) sent the 3 GEN estate to the
 | petition 2 | `0x5b55627fba27a43d0bb4ebb300f7df1e2cb3c31e2755aa8cc2f464958384e50d` |
 | adjudicate 2: abandoned | `0x61863457889bac5f02445d63202a75edc2063beaf682296aa543b617a948cc89` |
 | execute succession 2 | `0x7aabe849e2d75fa967faa681d7fe67c51e324d2335d452ad0d799b63ef4454ae` |
+| create / petition / adjudicate: hiatus (Paused Protocol) | `0x330f3372f371957da2213facd85ebf2d1b2a09a821f7677fc0f4d5a8ae3c38fd` / `0xd6db0ed067c25d3a8e971476f57ed9e31f186d91c0a224d8522324374776d91b` / `0x9b35cbdbe015976881e95c79d4cbe3bab569107ec9d888436b90d26dea88eae6` |
 | adjudicate 3: abandoned | `0xa768a56af0dc8b2546050a80ada9f494f8211dd1493067f87726921b4bd26ed5` |
 | revive 3 | `0x5f13120b7b187345468086a379c6d2548a3087defd6fd73d2137cc33040e28dd` |
 | adjudicate 4: alive (revival is life) | `0x1cf72d9a345078de0e0621f15e7c426a4764f1fd1f38b43afc7952128f2a8d2e` |
