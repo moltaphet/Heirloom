@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Demo fixture for Heirloom's live "hiatus" check. Paused Protocol is not a real project. -->
+<rss version="2.0">
+  <channel>
+    <title>Paused Protocol blog (Heirloom demo fixture)</title>
+    <link>https://github.com/moltaphet/Heirloom/tree/demo-paused</link>
+    <description>A fictional project used to show that a declared pause is not abandonment.</description>
+    <item>
+      <title>We are taking a break until June 2027</title>
+      <pubDate>Wed, 20 May 2026 10:00:00 +0000</pubDate>
+      <description><![CDATA[Paused Protocol is pausing development until June 2027 while the team regroups and raises its next round. The contracts keep running, the treasury stays where it is, and we will post here when work resumes.]]></description>
+    </item>
+    <item>
+      <title>v0.9 shipped</title>
+      <pubDate>Thu, 02 Apr 2026 09:00:00 +0000</pubDate>
+      <description><![CDATA[Release v0.9 is out with the new settlement module.]]></description>
+    </item>
+  </channel>
+</rss>
